@@ -62,3 +62,28 @@ test('multiple --source options are merged into one scan', () => {
   assert.match(output, /cp -v .*one\.jpg/);
   assert.match(output, /cp -v .*two\.jpg/);
 });
+
+test('missing EXIF uses --alt-exif-dir', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'syncer-alt-exif-'));
+  const source = path.join(root, 'src');
+  const target = path.join(root, 'dst');
+  const altDir = path.join(root, 'no-exif');
+  const scriptPath = path.join(root, 'output.sh');
+
+  mkdirSync(source, { recursive: true });
+  mkdirSync(target, { recursive: true });
+  mkdirSync(altDir, { recursive: true });
+
+  const jpegPath = path.join(source, 'no-exif.jpg');
+  execFileSync('python3', ['-c', `from PIL import Image; Image.new('RGB', (10, 10), color='purple').save(r'${jpegPath}')`], { stdio: 'inherit' });
+
+  execFileSync(
+    'node',
+    ['dist/find-jpg-copy-commands.js', '--source', source, '--target', target, '--output', scriptPath, '--alt-exif-dir', altDir],
+    { stdio: 'pipe' },
+  );
+
+  const output = readFileSync(scriptPath, 'utf8');
+  assert.match(output, new RegExp(`mkdir -p '${altDir.replace(/[.*+?^${}()|[\\]\\]/g, '\\\\$&')}'`));
+  assert.doesNotMatch(output, new RegExp(`${target.replace(/[.*+?^${}()|[\\]\\]/g, '\\\\$&')}.*no-exif`));
+});

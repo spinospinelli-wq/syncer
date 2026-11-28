@@ -129,7 +129,7 @@ function formatEta(startTime: number, processed: number, total: number): string 
 
 function printUsage(): void {
   console.error(
-    "Usage: node dist/find-jpg-copy-commands.js [--source SOURCE_DIR] [--target TARGET_DIR] [--output OUTPUT_SH] [--use-exif-dirs]",
+    "Usage: node dist/find-jpg-copy-commands.js [--source SOURCE_DIR] [--target TARGET_DIR] [--output OUTPUT_SH] [--use-exif-dirs] [--alt-exif-dir ALT_DIR]",
   );
 }
 
@@ -138,11 +138,13 @@ function parseArgs(argv: string[]): {
   targetDir: string;
   outputScriptPath?: string;
   useExifDirs: boolean;
+  altExifDir?: string;
 } {
   const positional: string[] = [];
   const sourceDirs: string[] = [];
   let targetDir = DEFAULT_TARGET_DIR;
   let useExifDirs = false;
+  let altExifDir: string | undefined;
   let outputScriptPath: string | undefined;
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -176,6 +178,10 @@ function parseArgs(argv: string[]): {
       case "--exif-dirs":
         useExifDirs = true;
         break;
+      case "--alt-exif-dir":
+        altExifDir = argv[index + 1];
+        index += 1;
+        break;
       case "--help":
       case "-h":
         printUsage();
@@ -205,7 +211,8 @@ function parseArgs(argv: string[]): {
     sourceDirs: finalSourceDirs,
     targetDir,
     outputScriptPath,
-    useExifDirs,
+    useExifDirs: useExifDirs || altExifDir !== undefined,
+    altExifDir,
   };
 }
 
@@ -281,6 +288,7 @@ async function resolveDestinationDirectory(
   sourceFile: string,
   targetDir: string,
   useExifDirs: boolean,
+  altExifDir?: string,
 ): Promise<string> {
   const sourceDir = findSourceRootForFile(sourceDirs, sourceFile);
 
@@ -292,6 +300,10 @@ async function resolveDestinationDirectory(
   const exifDate = await getExifDate(sourceFile);
 
   if (!exifDate) {
+    if (altExifDir) {
+      return altExifDir;
+    }
+
     const relativePath = path.relative(sourceDir, sourceFile);
     return path.join(targetDir, path.dirname(relativePath));
   }
@@ -310,9 +322,10 @@ async function resolveUniqueTargetPath(
   sourceDirs: string[],
   targetDir: string,
   useExifDirs: boolean,
+  altExifDir: string | undefined,
   targetHashes: Map<string, string[]>,
 ): Promise<string> {
-  const destinationDir = await resolveDestinationDirectory(sourceDirs, sourceFile, targetDir, useExifDirs);
+  const destinationDir = await resolveDestinationDirectory(sourceDirs, sourceFile, targetDir, useExifDirs, altExifDir);
   const ext = path.extname(sourceFile);
   const baseName = path.basename(sourceFile, ext);
   const existingTargets = targetHashes.get(sourceDigest) ?? [];
@@ -346,7 +359,7 @@ function writeShellScript(outputPath: string, commands: string[]): void {
 }
 
 async function main(): Promise<void> {
-  const { sourceDirs, targetDir, outputScriptPath, useExifDirs } = parseArgs(process.argv.slice(2));
+  const { sourceDirs, targetDir, outputScriptPath, useExifDirs, altExifDir } = parseArgs(process.argv.slice(2));
 
   const missingSources = sourceDirs.filter((sourceDir) => !fs.existsSync(sourceDir));
 
@@ -391,7 +404,7 @@ async function main(): Promise<void> {
     }
 
     const sourceFile = sourceFiles[0];
-    const destinationPath = await resolveUniqueTargetPath(digest, sourceFile, sourceDirs, targetDir, useExifDirs, targetHashes);
+    const destinationPath = await resolveUniqueTargetPath(digest, sourceFile, sourceDirs, targetDir, useExifDirs, altExifDir, targetHashes);
     const destinationDir = path.dirname(destinationPath);
 
     copyCommands.push(

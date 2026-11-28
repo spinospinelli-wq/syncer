@@ -47,7 +47,8 @@ bash copy-missing.sh
 | `--source SOURCE_DIR` | `-s SOURCE_DIR` | Adds a source directory to scan. Repeat the option to scan multiple sources. |
 | `--target TARGET_DIR` | `-t TARGET_DIR` | Sets the target directory. |
 | `--output OUTPUT_SH` | `-o OUTPUT_SH` | Writes generated copy commands to an executable Bash script. |
-| `--use-exif-dirs` | `--exif-dirs` | Stores files in `YEAR/MM/YYYY-MM-DD/` directories based on EXIF capture date. Files without a usable EXIF date retain their source-relative path. |
+| `--use-exif-dirs` | `--exif-dirs` | Stores files in `YEAR/MM/YYYY-MM-DD/` directories based on EXIF capture date. Files without a usable EXIF date retain their source-relative path unless `--alt-exif-dir` is set. |
+| `--alt-exif-dir ALT_DIR` | None | Sets the destination directory for images whose EXIF capture date is missing or unusable. This option also enables EXIF-based directory handling. |
 | `--help` | `-h` | Shows command usage and exits. |
 
 Positional arguments are also accepted:
@@ -60,6 +61,12 @@ For example:
 
 ```bash
 node dist/find-jpg-copy-commands.js -s /mnt/photos-a -s /mnt/photos-b -t /data/photos -o missing.sh --use-exif-dirs
+```
+
+To place images with missing or unusable EXIF dates directly in a separate folder instead of the normal target directory:
+
+```bash
+node dist/find-jpg-copy-commands.js --source /mnt/photos --target /data/photos --alt-exif-dir /data/photos/no-exif --output missing.sh
 ```
 
 ## Behavior
