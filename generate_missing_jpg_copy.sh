@@ -28,8 +28,12 @@ while [[ $# -gt 0 ]]; do
       ARGS+=("$1")
       shift
       ;;
+    --alt-exif-dir)
+      ARGS+=("$1" "$2")
+      shift 2
+      ;;
     --help|-h)
-      echo "Usage: $0 [--source DIR] [--target DIR] [--output FILE] [--use-exif-dirs]"
+      echo "Usage: $0 [--source DIR] [--target DIR] [--output FILE] [--use-exif-dirs] [--alt-exif-dir DIR]"
       exit 0
       ;;
     *)

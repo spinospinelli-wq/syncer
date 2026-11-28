@@ -48,7 +48,7 @@ bash copy-missing.sh
 | `--target TARGET_DIR` | `-t TARGET_DIR` | Sets the target directory. |
 | `--output OUTPUT_SH` | `-o OUTPUT_SH` | Writes generated copy commands to an executable Bash script. |
 | `--use-exif-dirs` | `--exif-dirs` | Stores files in `YEAR/MM/YYYY-MM-DD/` directories based on EXIF capture date. Files without a usable EXIF date retain their source-relative path unless `--alt-exif-dir` is set. |
-| `--alt-exif-dir ALT_DIR` | None | Sets the destination directory for images whose EXIF capture date is missing or unusable. This option also enables EXIF-based directory handling. |
+| `--alt-exif-dir ALT_DIR` | None | Sets the destination directory where the generated target script copies all non-classifiable images—those with missing or unusable EXIF data. This option also enables EXIF-based directory handling. |
 | `--help` | `-h` | Shows command usage and exits. |
 
 Positional arguments are also accepted:
@@ -93,9 +93,8 @@ node --test test/exif-path.test.js
 
 # EXAMPLES
 
+
 ```
-
-
 ./generate_missing_jpg_copy.sh \
     --source /run/media/spinelli/9506367e-e9ef-4125-af5b-e95889d7aee6/home/spinelli/Immagini/belle  \
     --source /run/media/spinelli/9506367e-e9ef-4125-af5b-e95889d7aee6/home/spinelli/Immagini/foto_nonno  \
@@ -133,7 +132,7 @@ node --test test/exif-path.test.js
 
 ./generate_missing_jpg_copy.sh \
     --source /discone/recovery/immagini  \
-    --exif-dirs
+    --exif-dirs \
     --alt-exif-dir /discone/condiviso/Immagini/0000/sparse
 
 ```
