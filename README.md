@@ -135,5 +135,12 @@ node --test test/exif-path.test.js
     --exif-dirs \
     --alt-exif-dir /discone/condiviso/Immagini/0000/sparse
 
+
+./generate_missing_jpg_copy.sh \
+    --source /run/media/spinelli/b312b29a-b137-4348-936f-8ce66353d02d/spinelli/condiviso  \
+    --exif-dirs \
+    --alt-exif-dir /discone/condiviso/Immagini/0000/sparse
+
+
 ```
 
