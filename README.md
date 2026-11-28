@@ -1,0 +1,85 @@
+# Syncer
+
+Syncer is a command-line utility that compares two folders containing JPEG images and identifies JPG files that exist in the source but not in the target. It uses SHA-256 hashes of file contents, so identical images are detected regardless of their filenames or directory paths.
+
+The program does not copy files or delete anything directly. It prints copy commands or writes them to an executable Bash script, which is then run only by the user.
+
+## Purpose
+
+- Scan one or more source directories recursively for `.jpg` and `.jpeg` files.
+- Scan a target directory recursively for existing images.
+- Compare images by SHA-256 content hash.
+- Generate `mkdir` and `cp -v` commands for missing images.
+- Avoid overwriting an existing target filename by adding `_1`, `_2`, and subsequent suffixes.
+- Optionally organize copied files using EXIF dates.
+
+## Usage
+
+Build and run the program:
+
+```bash
+npm install
+npm run build
+npm start
+```
+
+The default source and target directories are:
+
+- Source: `/run/media/spinelli/9506367e-e9ef-4125-af5b-e95889d7aee6/home/spinelli/condiviso/Immagini`
+- Target: `/discone/condiviso/Immagini`
+
+Run it explicitly:
+
+```bash
+node dist/find-jpg-copy-commands.js --source SOURCE_DIR --target TARGET_DIR --output copy-missing.sh
+```
+
+Then review the generated script before running it:
+
+```bash
+bash copy-missing.sh
+```
+
+## Options
+
+| Option | Short form | Description |
+| --- | --- | --- |
+| `--source SOURCE_DIR` | `-s SOURCE_DIR` | Adds a source directory to scan. Repeat the option to scan multiple sources. |
+| `--target TARGET_DIR` | `-t TARGET_DIR` | Sets the target directory. |
+| `--output OUTPUT_SH` | `-o OUTPUT_SH` | Writes generated copy commands to an executable Bash script. |
+| `--use-exif-dirs` | `--exif-dirs` | Stores files in `YEAR/MM/YYYY-MM-DD/` directories based on EXIF capture date. Files without a usable EXIF date retain their source-relative path. |
+| `--help` | `-h` | Shows command usage and exits. |
+
+Positional arguments are also accepted:
+
+```bash
+node dist/find-jpg-copy-commands.js [SOURCE_DIR [TARGET_DIR [EXTRA_SOURCE_DIR...]]]
+```
+
+For example:
+
+```bash
+node dist/find-jpg-copy-commands.js -s /mnt/photos-a -s /mnt/photos-b -t /data/photos -o missing.sh --use-exif-dirs
+```
+
+## Behavior
+
+- Both source and target are scanned recursively.
+- JPG and JPEG filenames are matched case-insensitively.
+- Duplicate source files with the same hash are compared as one image; only the first source file is used for a copy command.
+- The target is not modified by this program.
+- Progress, elapsed time, ETA, file counts, and identical/missing totals are reported while scanning.
+
+## Tests
+
+After building, run:
+
+```bash
+npm run build
+node --test test/exif-path.test.js
+```
+
+## Project scripts
+
+- `npm run build` — compile TypeScript into `dist/`.
+- `npm start` — run the compiled program.

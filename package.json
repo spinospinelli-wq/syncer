@@ -1,0 +1,16 @@
+{
+  "name": "syncer",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "start": "node dist/find-jpg-copy-commands.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.3"
+  },
+  "dependencies": {
+    "exifr": "^7.1.3"
+  }
+}
